@@ -75,7 +75,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative w-full overflow-hidden bg-neutral-950 pt-20 text-white">
+    <footer className="relative z-10 w-full overflow-hidden bg-neutral-950 pt-20 text-white">
       <div className="mx-auto max-w-7xl px-6 sm:px-10 lg:px-16">
         {/* Top Footer Grid */}
         <div className="grid grid-cols-1 gap-12 pb-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">

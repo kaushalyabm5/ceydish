@@ -76,7 +76,7 @@ export default function Experiences() {
   return (
     <section
       id="experiences"
-      className="w-full bg-white px-6 pt-30 pb-5 text-neutral-900 transition-colors duration-300 sm:px-10 lg:px-16 dark:bg-neutral-950 dark:text-neutral-100"
+      className="w-full relative z-10 bg-white px-6 pt-30 pb-5 text-neutral-900 transition-colors duration-300 sm:px-10 lg:px-16 dark:bg-neutral-950 dark:text-neutral-100"
     >
       <div className="mx-auto max-w-7xl">
         {/* Section Header */}

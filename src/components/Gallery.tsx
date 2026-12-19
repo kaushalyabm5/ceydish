@@ -151,7 +151,7 @@ export default function Gallery() {
   return (
     <section
       id="gallery"
-      className="w-full bg-[#f3efe6] px-6 py-24 text-neutral-900 transition-colors duration-300 sm:px-10 sm:py-32 lg:px-16 dark:bg-neutral-950 dark:text-neutral-100"
+      className="w-full relative z-10 bg-[#f3efe6] px-6 py-24 text-neutral-900 transition-colors duration-300 sm:px-10 sm:py-32 lg:px-16 dark:bg-neutral-950 dark:text-neutral-100"
     >
       <div className="mx-auto max-w-7xl">
         {/* Header */}

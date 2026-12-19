@@ -62,7 +62,7 @@ export default function ContactCTA() {
     <>
       <section
         id="booking"
-        className="w-full bg-white px-6 py-28 text-neutral-900 transition-colors duration-300 sm:px-10 sm:py-36 lg:px-16 dark:bg-neutral-950 dark:text-neutral-100"
+        className="w-full relative z-10 bg-white px-6 py-28 text-neutral-900 transition-colors duration-300 sm:px-10 sm:py-36 lg:px-16 dark:bg-neutral-950 dark:text-neutral-100"
       >
         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
           <span className="text-xs font-normal tracking-[0.22em] text-neutral-500 uppercase dark:text-neutral-400">
