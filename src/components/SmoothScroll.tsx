@@ -3,6 +3,12 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
+declare global {
+  interface Window {
+    __lenis?: Lenis | null;
+  }
+}
+
 export default function SmoothScroll({
   children,
 }: {
@@ -23,7 +29,10 @@ export default function SmoothScroll({
       lenis = new Lenis({
         duration: 1.15,
         smoothWheel: true,
+        prevent: (node) => Boolean(node.closest("[data-lenis-prevent]")),
       });
+
+      window.__lenis = lenis;
 
       const raf = (time: number) => {
         lenis?.raf(time);
@@ -37,6 +46,7 @@ export default function SmoothScroll({
       if (rafId) cancelAnimationFrame(rafId);
       lenis?.destroy();
       lenis = null;
+      window.__lenis = null;
     };
 
     const handleChange = () => {

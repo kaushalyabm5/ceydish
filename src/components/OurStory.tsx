@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Layers, VolumeX, Waves } from "lucide-react";
-import storyLeft from "@/assets/heroimg.png";
+import storyLeft from "@/assets/ourstory-img.png";
 
 const pillars = [
   {
@@ -140,8 +140,8 @@ export default function OurStory() {
               </h3>
 
               <div className="mt-6 max-w-lg overflow-hidden">
-                <motion.p
-                  style={{ y: descY, opacity: descOpacity }}
+                <p
+            
                   className="text-sm leading-relaxed font-light text-neutral-600 will-change-transform sm:text-base dark:text-neutral-300"
                 >
                   Ceydish was envisioned with a deep respect for architecture,
@@ -149,7 +149,7 @@ export default function OurStory() {
                   with natural textures, calm tones, and considered
                   details—balancing refinement and comfort to form a quiet
                   sanctuary.
-                </motion.p>
+                </p>
               </div>
 
               {/* Editorial List (no boxes/cards, with icons, no scroll animation) */}
