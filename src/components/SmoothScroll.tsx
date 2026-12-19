@@ -9,26 +9,50 @@ export default function SmoothScroll({
   children: React.ReactNode;
 }) {
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.4, // වැඩි කරන තරමට ලිස්සලා යන ගතිය (slippery/butter feel) වැඩියි (1.2 - 1.8)
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // smooth luxury deceleration
-      smoothWheel: true,
-      wheelMultiplier: 0.9, // scroll speed එක ටිකක් control කරලා heavy/luxury feel එකක් දෙන්න
-      touchMultiplier: 1.5,
-    });
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    const reducedMotionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
 
-    let rafId: number;
+    let lenis: Lenis | null = null;
+    let rafId = 0;
 
-    function raf(time: number) {
-      lenis.raf(time);
+    const enableLenis = () => {
+      if (lenis || !desktopQuery.matches || reducedMotionQuery.matches) return;
+
+      lenis = new Lenis({
+        duration: 1.15,
+        smoothWheel: true,
+      });
+
+      const raf = (time: number) => {
+        lenis?.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+
       rafId = requestAnimationFrame(raf);
-    }
+    };
 
-    rafId = requestAnimationFrame(raf);
+    const disableLenis = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      lenis?.destroy();
+      lenis = null;
+    };
+
+    const handleChange = () => {
+      disableLenis();
+      enableLenis();
+    };
+
+    enableLenis();
+
+    desktopQuery.addEventListener("change", handleChange);
+    reducedMotionQuery.addEventListener("change", handleChange);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
+      disableLenis();
+      desktopQuery.removeEventListener("change", handleChange);
+      reducedMotionQuery.removeEventListener("change", handleChange);
     };
   }, []);
 

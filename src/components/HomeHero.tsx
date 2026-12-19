@@ -72,9 +72,10 @@ export default function HomeHero() {
           />
         </motion.div>
 
+        {/* Fixed dark overlay regardless of theme */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/25 dark:from-black/90 dark:via-black/55 dark:to-black/40"
+          className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/40"
         />
       </div>
 
@@ -118,13 +119,13 @@ export default function HomeHero() {
             </motion.a>
 
             <motion.a
-  href="#rooms"
-  style={{ x: btn2X, opacity: btn2Opacity }}
-  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 bg-white/20 px-7 py-3 text-[.8rem] font-light text-white shadow-sm backdrop-blur-xl transition-colors hover:bg-white/30 will-change-transform sm:w-auto dark:border-white/15 dark:bg-black/35 dark:hover:bg-black/45"
->
-  Explore Rooms
-  <ArrowRight className="h-4 w-4" />
-</motion.a>
+              href="#rooms"
+              style={{ x: btn2X, opacity: btn2Opacity }}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 bg-white/20 px-7 py-3 text-[.8rem] font-light text-white shadow-sm backdrop-blur-xl transition-colors hover:bg-white/30 will-change-transform sm:w-auto"
+            >
+              Explore Rooms
+              <ArrowRight className="h-4 w-4" />
+            </motion.a>
           </div>
         </div>
       </div>
