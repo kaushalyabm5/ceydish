@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { Menu, Moon, Sun, X } from "lucide-react";
 
@@ -17,7 +17,8 @@ export default function Navbar() {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -31,72 +32,62 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Lock background scrolling when full-screen mobile menu is open
+  // Close dropdown on outside click or Escape
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
+    if (!menuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
     };
-  }, [mobileMenuOpen]);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   const currentTheme = resolvedTheme || theme;
 
   return (
-    <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ${
-          scrolled
-            ? "bg-white/80 backdrop-blur-md dark:bg-neutral-950/80"
-            : "bg-gradient-to-b from-black/50 to-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          {/* Left: Logo */}
-          <a
-            href="#home"
-            className={`text-xl font-medium tracking-wide transition hover:opacity-80 ${
-              scrolled
-                ? "text-neutral-900 dark:text-white"
-                : "text-white drop-shadow-sm"
-            }`}
-          >
-            Ceydish
-          </a>
+    <header
+      className={`fixed top-0 right-0 left-0 z-50 w-full transition-all duration-300 ${
+        scrolled
+          ? "bg-white/80 backdrop-blur-md dark:bg-neutral-950/80"
+          : "bg-gradient-to-b from-black/45 to-transparent"
+      }`}
+    >
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+        {/* Left: Logo */}
+        <a
+          href="#home"
+          className={`text-xl font-light tracking-[0.22em] uppercase transition hover:opacity-80 sm:text-2xl ${
+            scrolled
+              ? "text-neutral-900 dark:text-white"
+              : "text-white drop-shadow-sm"
+          }`}
+        >
+          Ceydish
+        </a>
 
-          {/* Center: Desktop Nav Links */}
-          <ul className="hidden items-center gap-7 lg:flex">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className={`text-sm font-normal tracking-wide transition ${
-                    scrolled
-                      ? "text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white"
-                      : "text-white/90 hover:text-white drop-shadow-sm"
-                  }`}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          {/* Right: Theme Toggle & Book Now */}
-          <div className="flex items-center gap-3">
+        {/* Right: Pill Cluster (Theme + Menu + Book) & Floating Dropdown */}
+        <div ref={menuRef} className="relative">
+          <div className="flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 p-1 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-neutral-900/90">
+            {/* Theme Toggle */}
             <button
+              type="button"
               onClick={() =>
                 setTheme(currentTheme === "dark" ? "light" : "dark")
               }
               aria-label="Toggle Theme"
-              className={`flex cursor-pointer h-9 w-9 items-center justify-center rounded-full border backdrop-blur-sm transition ${
-                scrolled
-                  ? "border-neutral-300/80 bg-white/60 text-neutral-800 hover:bg-neutral-100 dark:border-white/15 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
-                  : "border-white/30 bg-white/10 text-white hover:bg-white/20"
-              }`}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-neutral-800 transition hover:bg-neutral-200/70 dark:text-neutral-200 dark:hover:bg-white/10"
             >
               {mounted ? (
                 currentTheme === "dark" ? (
@@ -109,82 +100,65 @@ export default function Navbar() {
               )}
             </button>
 
+            {/* Menu Toggle (≡ / X) */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? "Close Menu" : "Open Menu"}
+              aria-expanded={menuOpen}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-neutral-800 transition hover:bg-neutral-200/70 dark:text-neutral-200 dark:hover:bg-white/10"
+            >
+              {menuOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Menu className="h-4 w-4" />
+              )}
+            </button>
+
+            {/* Book Button */}
             <a
               href="#booking"
-              className={`hidden rounded-full px-5 py-2 text-sm font-medium transition sm:inline-flex ${
-                scrolled
-                  ? "bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
-                  : "bg-white text-neutral-950 shadow-sm hover:bg-neutral-200"
-              }`}
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex h-9 items-center justify-center rounded-full bg-[#26362b] px-5 text-sm font-medium text-white transition hover:bg-[#1d2a21] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
             >
-              Book Now
+              Book
             </a>
-
-            {/* Mobile Menu Open Button */}
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open Menu"
-              className={`flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-sm transition lg:hidden ${
-                scrolled
-                  ? "border-neutral-300/80 bg-white/60 text-neutral-800 hover:bg-neutral-100 dark:border-white/15 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
-                  : "border-white/30 bg-white/10 text-white hover:bg-white/20"
-              }`}
-            >
-              <Menu className="h-4 w-4" />
-            </button>
-          </div>
-        </nav>
-      </header>
-
-      {/* Full-Screen Mobile Menu Overlay */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-[60] flex flex-col justify-between bg-white/95 px-6 py-4 backdrop-blur-xl lg:hidden dark:bg-neutral-950/95">
-          {/* Top: Logo & Close Button */}
-          <div className="flex items-center justify-between">
-            <a
-              href="#home"
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-xl font-medium tracking-wide text-neutral-900 dark:text-white"
-            >
-              Ceydish
-            </a>
-
-            <button
-              onClick={() => setMobileMenuOpen(false)}
-              aria-label="Close Menu"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300/80 text-neutral-800 transition hover:bg-neutral-100 dark:border-white/15 dark:text-neutral-200 dark:hover:bg-white/10"
-            >
-              <X className="h-4 w-4" />
-            </button>
           </div>
 
-          {/* Center: Big Navigation Links */}
-          <ul className="flex flex-col items-center justify-center gap-7 text-center">
-            {navLinks.map((link) => (
-              <li key={link.href}>
+          {/* Floating Popover Nav Links (matches reference card) */}
+          {menuOpen && (
+            <div
+              role="menu"
+              className="absolute right-0 mt-2.5 w-56 rounded-2xl border border-white/10 bg-[#26362b]/95 p-5 text-white shadow-xl backdrop-blur-xl dark:border-white/15 dark:bg-neutral-900/95"
+            >
+              <ul className="flex flex-col gap-3">
+                {navLinks.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="block text-sm font-normal tracking-wide text-white/95 transition hover:translate-x-0.5 hover:text-white"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 border-t border-white/15 pt-3">
                 <a
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-3xl font-light tracking-tight text-neutral-900 transition hover:opacity-60 dark:text-white"
+                  href="#privacy"
+                  onClick={() => setMenuOpen(false)}
+                  className="block text-xs text-white/55 transition hover:text-white/85"
                 >
-                  {link.label}
+                  Privacy Policies
                 </a>
-              </li>
-            ))}
-          </ul>
-
-          {/* Bottom: Book Now Button */}
-          <div className="pb-4">
-            <a
-              href="#booking"
-              onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex w-full items-center justify-center rounded-full bg-neutral-900 px-6 py-4 text-base font-medium text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
-            >
-              Book Now
-            </a>
-          </div>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-    </>
+      </nav>
+    </header>
   );
 }

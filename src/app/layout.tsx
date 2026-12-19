@@ -8,7 +8,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["200", "300", "400", "500", "600", "700"], // Added "200"
 });
 
 const geistMono = Geist_Mono({

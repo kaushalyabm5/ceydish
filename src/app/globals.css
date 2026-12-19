@@ -1,6 +1,20 @@
 @import "tailwindcss";
 
 /* class="dark" තියෙනකොට dark: classes වැඩ කරන්න */
+
+/* Hide scrollbar for Chrome, Safari, Opera, and Edge */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for Firefox, IE, and older Edge */
+html,
+body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -26,3 +40,4 @@ body {
   font-family: var(--font-poppins), Arial, Helvetica, sans-serif;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
+
