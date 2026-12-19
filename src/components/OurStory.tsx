@@ -85,7 +85,7 @@ export default function OurStory() {
         <div className="mb-14 overflow-hidden text-center sm:mb-16">
           <motion.h2
             style={{ y: titleY, opacity: titleOpacity }}
-            className="text-4xl font-light tracking-tight text-[#2b2620] will-change-transform sm:text-5xl lg:text-6xl dark:text-white"
+            className="text-4xl font-extralight tracking-tight text-[#2b2620] will-change-transform sm:text-5xl lg:text-6xl dark:text-white"
           >
             Our Story
           </motion.h2>

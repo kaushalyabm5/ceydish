@@ -1,12 +1,17 @@
-import { Quote, Star } from "lucide-react";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 
 interface ReviewItem {
   id: string;
   quote: string;
   guest: string;
-  origin: string;
-  stayType: string;
-  date: string;
+  country: string;
+  avatar: string;
+  avatarAlt: string;
+  visitNote: string;
   rating: number;
 }
 
@@ -14,129 +19,264 @@ const reviews: ReviewItem[] = [
   {
     id: "review-1",
     quote:
-      "Every detail felt deliberately calm. Waking up to soft light through the courtyard, sipping highland tea in complete silence—it is the first hotel in years where we truly forgot to check the time.",
-    guest: "Claire & Thomas H.",
-    origin: "London, UK",
-    stayType: "Courtyard Suite • 4 Nights",
-    date: "November 2026",
+      "Morning mist over the Ella Gap, a washed highland pour-over, and warm cardamom toast on the veranda. It felt calm, unhurried, and deeply rooted in Uva.",
+    guest: "Claire Henderson",
+    country: "United Kingdom",
+    avatar:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=240&q=80",
+    avatarAlt: "Portrait of Claire Henderson",
+    visitNote: "Veranda Pour-Over & Tea Flight",
     rating: 5,
   },
   {
     id: "review-2",
     quote:
-      "The architecture speaks softly and the hospitality is effortless. Nothing felt staged or rushed, from the botanical thermal ritual to the candlelit dinner under the open terrace.",
+      "Easily my favorite stop after the Nine Arches walk. The iced kithul latte is balanced without being overly sweet, and the courtyard stays cool all afternoon.",
     guest: "Nadeesha Perera",
-    origin: "Colombo, Sri Lanka",
-    stayType: "Garden Pavilion • 2 Nights",
-    date: "October 2026",
+    country: "Sri Lanka",
+    avatar:
+      "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=240&q=80",
+    avatarAlt: "Portrait of Nadeesha Perera",
+    visitNote: "Roastery Corner & Iced Kithul Latte",
     rating: 5,
   },
   {
     id: "review-3",
     quote:
-      "A rare balance of minimalist design and genuine warmth. The morning coastal drift at golden hour was unforgettable, and returning to a quiet, sunlit room felt like coming home.",
+      "Watching small-batch Ceylon beans crack while rain drifted across the hills was unforgettable. Brought two bags home ground for V60 and still taste Ella every morning.",
     guest: "Daniela Meyer",
-    origin: "Zurich, Switzerland",
-    stayType: "Horizon Suite • 5 Nights",
-    date: "October 2026",
+    country: "Switzerland",
+    avatar:
+      "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=240&q=80",
+    avatarAlt: "Portrait of Daniela Meyer",
+    visitNote: "Small-Batch Roasting Session",
     rating: 5,
   },
   {
     id: "review-4",
     quote:
-      "Impeccable taste without the stiffness of traditional luxury hotels. The staff somehow anticipated what we needed while giving us total space to unwind.",
+      "Quiet stone tables, zero rush, and genuinely attentive baristas. Their evening banana-leaf supper paired with cold brew was the highlight of our hill-country trip.",
     guest: "Marcus Lindqvist",
-    origin: "Stockholm, Sweden",
-    stayType: "Sanctuary Villa • 3 Nights",
-    date: "September 2026",
+    country: "Sweden",
+    avatar:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=240&q=80",
+    avatarAlt: "Portrait of Marcus Lindqvist",
+    visitNote: "Garden Courtyard Supper",
     rating: 5,
   },
 ];
 
+const CARD_TRANSITION = {
+  duration: 0.75,
+  ease: [0.22, 1, 0.36, 1] as const,
+};
+
 export default function Reviews() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  // Scroll-scrubbed bottom-to-top masked reveals on small & main title only
+  const tagY = useTransform(scrollYProgress, [0.05, 0.26], ["115%", "0%"]);
+  const tagOpacity = useTransform(scrollYProgress, [0.05, 0.23], [0, 1]);
+
+  const titleY = useTransform(scrollYProgress, [0.12, 0.34], ["115%", "0%"]);
+  const titleOpacity = useTransform(scrollYProgress, [0.12, 0.31], [0, 1]);
+
+  const total = reviews.length;
+
+  useEffect(() => {
+    if (isPaused) return;
+
+    const id = window.setInterval(() => {
+      setDirection(1);
+      setActiveIndex((prev) => (prev + 1) % total);
+    }, 2000);
+
+    return () => window.clearInterval(id);
+  }, [isPaused, total]);
+
+  const goPrev = () => {
+    setDirection(-1);
+    setActiveIndex((prev) => (prev - 1 + total) % total);
+  };
+
+  const goNext = () => {
+    setDirection(1);
+    setActiveIndex((prev) => (prev + 1) % total);
+  };
+
+  // Compute signed circular offset (-1 left, 0 center, +1 right) for smooth shared-key motion
+  const visibleCards = reviews.map((item, idx) => {
+    let offset = idx - activeIndex;
+    if (offset > total / 2) offset -= total;
+    if (offset < -total / 2) offset += total;
+    return { item, idx, offset };
+  });
+
   return (
     <section
+      ref={sectionRef}
       id="reviews"
-      className="w-full relative z-10 bg-white px-6 py-24 text-neutral-900 transition-colors duration-300 sm:px-10 sm:py-32 lg:px-16 dark:bg-neutral-950 dark:text-neutral-100"
+      className="relative z-10 w-full overflow-hidden bg-white px-6 pt-10 pb-10 text-neutral-900 transition-colors duration-300 sm:px-10 lg:px-16 dark:bg-black dark:text-neutral-100"
     >
       <div className="mx-auto max-w-7xl">
-        {/* Header + Rating Summary */}
-        <div className="flex flex-col justify-between gap-8 border-b border-neutral-200 pb-12 md:flex-row md:items-end dark:border-white/10">
-          <div>
-            <span className="text-xs font-normal tracking-[0.22em] text-neutral-500 uppercase dark:text-neutral-400">
+        {/* Centered Header with scroll animation on small & main title only */}
+        <div className="mx-auto max-w-2xl text-center">
+          <div className="overflow-hidden">
+            <motion.span
+              style={{ y: tagY, opacity: tagOpacity }}
+              className="block text-xs font-normal tracking-[0.22em] text-neutral-500 uppercase will-change-transform dark:text-neutral-400"
+            >
               Reviews
-            </span>
-            <h2 className="mt-4 max-w-xl text-3xl leading-[1.12] font-light tracking-tight text-neutral-900 sm:text-5xl dark:text-white">
-              Words from those who slowed down with us.
-            </h2>
+            </motion.span>
           </div>
 
-          {/* Minimalist Rating Pill */}
-          <div className="flex items-center gap-5 self-start md:self-auto">
-            <p className="text-4xl font-extralight tracking-tight text-neutral-900 sm:text-5xl dark:text-white">
-              4.9
-            </p>
-            <div className="border-l border-neutral-200 pl-5 dark:border-white/15">
-              <div
-                className="flex items-center gap-1 text-neutral-900 dark:text-amber-300"
-                aria-label="5 out of 5 stars"
-              >
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                ))}
-              </div>
-              <p className="mt-1.5 text-xs font-extralight tracking-wide text-neutral-500 dark:text-neutral-400">
-                Based on 120+ guest stays
-              </p>
-            </div>
+          <div className="mt-4 overflow-hidden">
+            <motion.h2
+              style={{ y: titleY, opacity: titleOpacity }}
+              className="text-3xl leading-[1.12] font-light tracking-tight text-neutral-900 will-change-transform sm:text-5xl dark:text-white"
+            >
+              Poured, shared, and remembered in Ella.
+            </motion.h2>
           </div>
         </div>
 
-        {/* Review Cards Grid */}
-        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {reviews.map((review) => (
-            <article
-              key={review.id}
-              className="group flex flex-col justify-between rounded-3xl border border-neutral-200/80 bg-[#f9f7f2] p-8 transition-all duration-300 hover:border-neutral-300 sm:p-10 dark:border-white/10 dark:bg-neutral-900/60 dark:hover:border-white/20"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-4">
-                  <div
-                    className="flex items-center gap-1 text-neutral-800 dark:text-amber-300"
-                    aria-label={`${review.rating} out of 5 stars`}
-                  >
-                    {Array.from({ length: review.rating }).map((_, i) => (
-                      <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                    ))}
+        {/* Smooth 3-Card Landscape Carousel */}
+        <div
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          className="relative mt-14 flex h-[250px] w-full items-center justify-center sm:h-[280px] md:h-[310px]"
+        >
+          <AnimatePresence initial={false} mode="popLayout">
+            {visibleCards.map(({ item, idx, offset }) => {
+              const isCenter = offset === 0;
+              const isVisible = Math.abs(offset) <= 1;
+
+              if (!isVisible) return null;
+
+              const xPercent = offset * 92; // horizontal glide distance across 3 slots
+              const scale = isCenter ? 1 : 0.9;
+              const opacity = isCenter ? 1 : 0.55;
+              const zIndex = isCenter ? 20 : 10;
+
+              return (
+                <motion.article
+                  key={item.id}
+                  onClick={() => {
+                    if (offset < 0) goPrev();
+                    if (offset > 0) goNext();
+                  }}
+                  initial={{
+                    x: `${direction * 140}%`,
+                    scale: 0.88,
+                    opacity: 0,
+                  }}
+                  animate={{
+                    x: `${xPercent}%`,
+                    scale,
+                    opacity,
+                  }}
+                  exit={{
+                    x: `${-direction * 140}%`,
+                    scale: 0.88,
+                    opacity: 0,
+                  }}
+                  transition={CARD_TRANSITION}
+                  style={{ zIndex }}
+                  className={`absolute flex aspect-[16/10] w-[92%] max-w-[440px] flex-col justify-between rounded-3xl border p-5 will-change-transform sm:w-[68%] sm:p-6 md:w-[34%] md:p-7 ${
+                    isCenter
+                      ? "cursor-default border-neutral-300/90 bg-[#f9f7f2] shadow-2xl dark:border-white/10 dark:bg-black"
+                      : "hidden cursor-pointer border-neutral-200/80 bg-[#f9f7f2]/80 shadow-md md:flex dark:border-white/10 dark:bg-black/55"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-4">
+                      <div
+                        className="flex items-center gap-1 text-neutral-900 dark:text-amber-300"
+                        aria-label={`${item.rating} out of 5 stars`}
+                      >
+                        {Array.from({ length: item.rating }).map((_, i) => (
+                          <Star
+                            key={i}
+                            className="h-3.5 w-3.5 fill-current"
+                          />
+                        ))}
+                      </div>
+
+                      <Quote className="h-4 w-4 text-neutral-300 dark:text-neutral-700" />
+                    </div>
+
+                    <p className="mt-4 line-clamp-4 text-sm leading-relaxed font-light tracking-wide text-neutral-700 dark:text-neutral-200">
+                      “{item.quote}”
+                    </p>
                   </div>
 
-                  <Quote className="h-5 w-5 text-neutral-300 transition-colors group-hover:text-neutral-400 dark:text-neutral-700 dark:group-hover:text-neutral-500" />
-                </div>
+                  <div className="flex items-center gap-3 border-t border-neutral-200/80 pt-3.5 dark:border-white/10">
+                    <img
+                      src={item.avatar}
+                      alt={item.avatarAlt}
+                      className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/15"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-normal tracking-wide text-neutral-900 dark:text-white">
+                        {item.guest}
+                      </p>
+                      <p className="truncate text-xs font-extralight text-neutral-500 dark:text-neutral-400">
+                        {item.country} · {item.visitNote}
+                      </p>
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
+        </div>
 
-                <p className="mt-6 text-sm leading-relaxed font-light tracking-wide text-neutral-700 sm:text-[15px] dark:text-neutral-200">
-                  “{review.quote}”
-                </p>
-              </div>
+        {/* Controls + Dots */}
+        <div className="mt-8 flex items-center justify-center gap-4">
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous review"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-neutral-300/80 text-neutral-800 transition hover:bg-neutral-900 hover:text-white dark:border-white/15 dark:text-neutral-200 dark:hover:bg-white dark:hover:text-neutral-950"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
 
-              <div className="mt-8 flex flex-col justify-between gap-2 border-t border-neutral-200/80 pt-5 sm:flex-row sm:items-end dark:border-white/10">
-                <div>
-                  <p className="text-sm font-normal tracking-wide text-neutral-900 dark:text-white">
-                    {review.guest}
-                  </p>
-                  <p className="mt-0.5 text-xs font-extralight text-neutral-500 dark:text-neutral-400">
-                    {review.origin}
-                  </p>
-                </div>
+          <div className="flex items-center gap-2">
+            {reviews.map((review, i) => (
+              <button
+                key={review.id}
+                type="button"
+                onClick={() => {
+                  setDirection(i >= activeIndex ? 1 : -1);
+                  setActiveIndex(i);
+                }}
+                aria-label={`Show review ${i + 1}`}
+                className={`h-2 rounded-full transition-all ${
+                  i === activeIndex
+                    ? "w-6 bg-neutral-900 dark:bg-white"
+                    : "w-2 bg-neutral-300 hover:bg-neutral-400 dark:bg-white/25"
+                }`}
+              />
+            ))}
+          </div>
 
-                <div className="text-xs font-extralight tracking-wide text-neutral-500 sm:text-right dark:text-neutral-400">
-                  <p>{review.stayType}</p>
-                  <p className="mt-0.5 text-neutral-400 dark:text-neutral-500">
-                    {review.date}
-                  </p>
-                </div>
-              </div>
-            </article>
-          ))}
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next review"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-neutral-300/80 text-neutral-800 transition hover:bg-neutral-900 hover:text-white dark:border-white/15 dark:text-neutral-200 dark:hover:bg-white dark:hover:text-neutral-950"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </section>

@@ -321,7 +321,7 @@ export default function Experiences() {
             </div>
           </div>
 
-          <p className="max-w-md text-xs leading-relaxed font-extralight tracking-wide text-neutral-600 sm:text-sm dark:text-neutral-400">
+          <p className="max-w-md text-xs leading-relaxed font-light tracking-wide text-neutral-800 sm:text-sm dark:text-neutral-400">
             From Uva tea tastings and small-batch roasts to misty rail-side
             mornings, every table is paced for the highlands.
           </p>
