@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import Image from "next/image";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
+import faqBg from "@/assets/faq-img.png";
 
 interface FAQItem {
   id: string;
@@ -49,7 +52,17 @@ const faqs: FAQItem[] = [
 ];
 
 export default function FAQ() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [openId, setOpenId] = useState<string | null>(faqs[0].id);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  // Scroll-scrubbed bottom-to-top masked reveal on the main title only
+  const titleY = useTransform(scrollYProgress, [0.12, 0.34], ["115%", "0%"]);
+  const titleOpacity = useTransform(scrollYProgress, [0.12, 0.31], [0, 1]);
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));
@@ -57,29 +70,50 @@ export default function FAQ() {
 
   return (
     <section
+      ref={sectionRef}
       id="faq"
-      className="w-full relative z-10 bg-[#f3efe6] px-6 py-24 text-neutral-900 transition-colors duration-300 sm:px-10 sm:py-32 lg:px-16 dark:bg-neutral-950 dark:text-neutral-100"
+      className="relative z-10 w-full px-6 py-24 text-white sm:px-10 sm:py-32 lg:px-16"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
+      {/* Background Image */}
+      <Image
+        src={faqBg}
+        alt="FAQ background"
+        fill
+        placeholder="blur"
+        className="pointer-events-none object-cover object-center"
+      />
+
+      {/* Fixed Dark Overlay (does not change with theme) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-neutral-950/75"
+      />
+
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
         {/* Left: Sticky Editorial Intro */}
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <span className="text-xs font-normal tracking-[0.22em] text-neutral-500 uppercase dark:text-neutral-400">
+            <span className="text-xs font-normal tracking-[0.22em] text-neutral-300 uppercase">
               FAQ
             </span>
 
-            <h2 className="mt-4 max-w-md text-3xl leading-[1.12] font-light tracking-tight text-[#2b2620] sm:text-5xl dark:text-white">
-              Quiet clarity before you arrive.
-            </h2>
+            <div className="mt-4 max-w-md overflow-hidden">
+              <motion.h2
+                style={{ y: titleY, opacity: titleOpacity }}
+                className="text-3xl leading-[1.12] font-light tracking-tight text-white will-change-transform sm:text-5xl"
+              >
+                Quiet clarity before you arrive.
+              </motion.h2>
+            </div>
 
-            <p className="mt-5 max-w-sm text-xs leading-relaxed font-extralight tracking-wide text-neutral-600 sm:text-sm dark:text-neutral-400">
+            <p className="mt-5 max-w-sm text-xs leading-relaxed font-extralight tracking-wide text-neutral-200 sm:text-sm">
               A few common details about stays, dining, and tailored requests.
               If you have another question, our team is always glad to help.
             </p>
 
             <a
               href="#booking"
-              className="mt-8 inline-flex items-center justify-center rounded-full border border-neutral-900/20 bg-transparent px-6 py-2.5 text-xs font-normal tracking-wide text-neutral-900 transition hover:bg-neutral-900 hover:text-white sm:text-sm dark:border-white/20 dark:text-white dark:hover:bg-white dark:hover:text-neutral-950"
+              className="mt-8 inline-flex items-center justify-center rounded-full border border-white/25 bg-transparent px-6 py-2.5 text-xs font-normal tracking-wide text-white transition hover:bg-white hover:text-neutral-950 sm:text-sm"
             >
               Contact Concierge
             </a>
@@ -87,7 +121,7 @@ export default function FAQ() {
         </div>
 
         {/* Right: Minimalist Accordion List */}
-        <div className="divide-y divide-neutral-300/70 border-y border-neutral-300/70 lg:col-span-7 dark:divide-white/10 dark:border-white/10">
+        <div className="divide-y divide-white/15 border-y border-white/15 lg:col-span-7">
           {faqs.map((item) => {
             const isOpen = openId === item.id;
 
@@ -100,15 +134,15 @@ export default function FAQ() {
                   aria-controls={`faq-panel-${item.id}`}
                   className="flex w-full cursor-pointer items-center justify-between gap-6 text-left"
                 >
-                  <span className="text-base leading-snug font-light tracking-tight text-[#2b2620] transition-colors sm:text-lg dark:text-white">
+                  <span className="text-base leading-snug font-light tracking-tight text-white transition-colors sm:text-lg">
                     {item.question}
                   </span>
 
                   <span
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
                       isOpen
-                        ? "border-[#26362b] bg-[#26362b] text-white dark:border-white dark:bg-white dark:text-neutral-950"
-                        : "border-neutral-400/50 text-neutral-700 hover:border-neutral-700 dark:border-white/20 dark:text-neutral-300 dark:hover:border-white/50"
+                        ? "border-white bg-white text-neutral-950"
+                        : "border-white/25 text-neutral-200 hover:border-white/60"
                     }`}
                   >
                     {isOpen ? (
@@ -129,7 +163,7 @@ export default function FAQ() {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="max-w-2xl pr-12 text-xs leading-relaxed font-extralight tracking-wide text-neutral-600 sm:text-sm dark:text-neutral-300">
+                    <p className="max-w-2xl pr-12 text-xs leading-relaxed font-extralight tracking-wide text-neutral-200 sm:text-sm">
                       {item.answer}
                     </p>
                   </div>

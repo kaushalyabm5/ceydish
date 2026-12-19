@@ -1,6 +1,12 @@
 "use client";
 
+import { useRef } from "react";
+import Image from "next/image";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { Mail, Phone, MapPin } from "lucide-react";
+import logoImg from "@/assets/logo.webp";
+
+const PORTFOLIO_URL = "https://kaushalya-cloud.vercel.app";
 
 const navLinks = [
   { label: "Our Story", href: "#our-story" },
@@ -8,7 +14,7 @@ const navLinks = [
   { label: "Gallery", href: "#gallery" },
   { label: "Reviews", href: "#reviews" },
   { label: "FAQ", href: "#faq" },
-  { label: "Book Now", href: "#booking" },
+  { label: "Reserve", href: "#booking" },
 ];
 
 const socials = [
@@ -72,22 +78,37 @@ const socials = [
 ];
 
 export default function Footer() {
-  const year = new Date().getFullYear();
+  const footerRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ["start end", "end end"],
+  });
+
+  // Scroll-scrubbed bottom-to-top reveal on the large CEYDISH wordmark
+  const wordmarkY = useTransform(scrollYProgress, [0.15, 0.95], ["100%", "0%"]);
+  const wordmarkOpacity = useTransform(scrollYProgress, [0.15, 0.8], [0, 1]);
 
   return (
-    <footer className="relative z-10 w-full overflow-hidden bg-neutral-950 pt-20 text-white">
+    <footer
+      ref={footerRef}
+      className="relative z-10 w-full overflow-hidden bg-black pt-20 text-white"
+    >
       <div className="mx-auto max-w-7xl px-6 sm:px-10 lg:px-16">
         {/* Top Footer Grid */}
         <div className="grid grid-cols-1 gap-12 pb-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
-          {/* Brand + Description + Socials */}
+          {/* Brand Logo + Description + Socials */}
           <div className="lg:col-span-4">
-            <h3 className="text-2xl font-light tracking-[0.22em] uppercase">
-              Ceydish
-            </h3>
+            <Image
+              src={logoImg}
+              alt="Ceydish Ella logo"
+              placeholder="blur"
+              className="h-10 w-auto object-contain"
+            />
 
             <p className="mt-4 max-w-xs text-xs leading-relaxed font-extralight tracking-wide text-neutral-400 sm:text-sm">
-              A quiet sanctuary designed for unhurried mornings, tactile calm,
-              and thoughtful hospitality along the coast.
+              A quiet coffeehouse and roastery in Ella, pouring small-batch
+              highland brews, Uva tea flights, and unhurried veranda plates.
             </p>
 
             {/* Social Media Icons */}
@@ -130,7 +151,7 @@ export default function Footer() {
           {/* Contact Details */}
           <div className="lg:col-span-3">
             <p className="text-[11px] font-normal tracking-[0.22em] text-neutral-500 uppercase">
-              Contact
+              Visit & Hours
             </p>
 
             <ul className="mt-5 space-y-4 text-xs font-extralight tracking-wide text-neutral-300 sm:text-sm">
@@ -146,17 +167,20 @@ export default function Footer() {
 
               <li>
                 <a
-                  href="mailto:stay@ceydish.com"
+                  href="mailto:hello@ceydishella.com"
                   className="flex items-start gap-3 transition hover:text-white"
                 >
                   <Mail className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
-                  <span>stay@ceydish.com</span>
+                  <span>hello@ceydishella.com</span>
                 </a>
               </li>
 
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
-                <span>42 Coastal Sanctuary Road, Southern Coast, Sri Lanka</span>
+                <span>
+                  Passara Road Veranda, Ella 90090, Sri Lanka · Daily 6:30 AM –
+                  9:30 PM
+                </span>
               </li>
             </ul>
           </div>
@@ -169,38 +193,26 @@ export default function Footer() {
 
             <div className="mt-5 h-40 w-full overflow-hidden rounded-2xl border border-white/15 bg-neutral-900">
               <iframe
-                title="Ceydish Hotel Location Map"
-                src="https://maps.google.com/maps?q=Galle%20Sri%20Lanka&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                title="Ceydish Cafe Ella Location Map"
+                src="https://maps.google.com/maps?q=Ella%20Sri%20Lanka&t=&z=14&ie=UTF8&iwloc=&output=embed"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="h-full w-full grayscale contrast-125 transition duration-500 hover:grayscale-0"
+                className="h-full w-full contrast-125 transition duration-500 hover:grayscale-0"
               />
             </div>
           </div>
         </div>
-
-        {/* Bottom Copyright Strip */}
-        <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 py-6 text-xs font-extralight tracking-wide text-neutral-500 sm:flex-row sm:items-center">
-          <p>© {year} Ceydish. All rights reserved.</p>
-          <div className="flex items-center gap-6">
-            <a href="#privacy" className="transition hover:text-white">
-              Privacy Policy
-            </a>
-            <a href="#terms" className="transition hover:text-white">
-              Terms
-            </a>
-          </div>
-        </div>
       </div>
 
-      {/* Auto-Fitting Full-Width Static Brand Wordmark (Natural Proportions) */}
+      {/* Scroll-Animated Full-Width Brand Wordmark */}
       <div
         aria-hidden="true"
-        className="w-full border-t border-white/10 px-4 pt-4 pb-2 select-none sm:px-6"
+        className="w-full overflow-hidden border-t border-white/10 px-4 pt-4 pb-2 select-none sm:px-6"
       >
-        <svg
+        <motion.svg
+          style={{ y: wordmarkY, opacity: wordmarkOpacity }}
           viewBox="0 0 1000 185"
-          className="block h-auto w-full fill-white"
+          className="block h-auto w-full fill-white will-change-transform"
           role="presentation"
         >
           <text
@@ -212,7 +224,34 @@ export default function Footer() {
           >
             CEYDISH
           </text>
-        </svg>
+        </motion.svg>
+      </div>
+
+      {/* Bottom Legal & Credit Strip */}
+      <div className="mx-auto max-w-7xl px-6 sm:px-10 lg:px-16">
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 py-6 text-xs font-extralight tracking-wide text-neutral-500 sm:flex-row sm:items-center">
+          <p>© 2026 Ceydish Ella. All rights reserved.</p>
+
+          <div className="flex flex-wrap items-center gap-6">
+            <a href="#privacy" className="transition hover:text-white">
+              Privacy Policy
+            </a>
+            <a href="#terms" className="transition hover:text-white">
+              Terms
+            </a>
+            <span>
+              Developed by{" "}
+              <a
+                href={PORTFOLIO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-neutral-300 underline decoration-white/25 underline-offset-4 transition hover:text-white hover:decoration-white"
+              >
+                Kaushalya
+              </a>
+            </span>
+          </div>
+        </div>
       </div>
     </footer>
   );
