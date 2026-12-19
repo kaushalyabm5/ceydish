@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image, { type StaticImageData } from "next/image";
 import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import {
@@ -119,6 +120,7 @@ const experiences: ExperienceItem[] = [
 export default function Experiences() {
   const sectionRef = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<ExperienceItem | null>(null);
+  const [mounted, setMounted] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -131,6 +133,10 @@ export default function Experiences() {
 
   const titleY = useTransform(scrollYProgress, [0.12, 0.34], ["115%", "0%"]);
   const titleOpacity = useTransform(scrollYProgress, [0.12, 0.31], [0, 1]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!selected) return;
@@ -170,6 +176,121 @@ export default function Experiences() {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [selected]);
+
+  const modalContent = (
+    <AnimatePresence>
+      {selected && (
+        <motion.div
+          key="exp-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={() => setSelected(null)}
+          onWheel={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 px-4 pt-20 pb-6 backdrop-blur-sm sm:pt-24 sm:pb-8"
+        >
+          <motion.div
+            key={selected.id}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="exp-modal-title"
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.97 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative z-10 flex w-full max-w-[min(92vw,31rem)] flex-col overflow-hidden rounded-3xl border border-neutral-200/80 bg-white text-neutral-900 shadow-2xl sm:aspect-square dark:border-white/15 dark:bg-neutral-950 dark:text-neutral-100"
+          >
+            {/* Header Image */}
+            <div className="relative h-28 w-full shrink-0 overflow-hidden sm:h-40">
+              <Image
+                src={selected.image}
+                alt={selected.alt}
+                fill
+                placeholder="blur"
+                className="object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
+              />
+
+              <span className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-3 py-1 text-[10px] font-light tracking-[0.16em] text-white uppercase backdrop-blur-md">
+                <Coffee className="h-3 w-3" />
+                {selected.tag}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Close modal"
+                className="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition hover:bg-white hover:text-neutral-950"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Modal Body (no scrollbar, full details on mobile & desktop) */}
+            <div className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden p-4 sm:p-6">
+              <div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3
+                    id="exp-modal-title"
+                    className="text-base font-light tracking-tight text-neutral-900 sm:text-xl dark:text-white"
+                  >
+                    {selected.title}
+                  </h3>
+                  <span className="text-[11px] font-normal tracking-wide text-neutral-500 dark:text-neutral-400">
+                    {selected.priceNote}
+                  </span>
+                </div>
+
+                <p className="mt-1.5 text-[11px] leading-relaxed font-light text-neutral-600 sm:mt-2 sm:text-xs dark:text-neutral-300">
+                  {selected.description}
+                </p>
+
+                {/* Quick Specs */}
+                <div className="mt-3 grid grid-cols-2 gap-2 rounded-2xl border border-neutral-200/80 bg-neutral-50 p-2.5 text-[11px] sm:mt-3.5 sm:gap-2.5 sm:p-3 dark:border-white/10 dark:bg-white/[0.03]">
+                  <div>
+                    <p className="text-[9px] tracking-[0.14em] text-neutral-500 uppercase">
+                      Timing
+                    </p>
+                    <p className="mt-0.5 font-normal text-neutral-900 dark:text-white">
+                      {selected.schedule}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] tracking-[0.14em] text-neutral-500 uppercase">
+                      Duration &amp; Spot
+                    </p>
+                    <p className="mt-0.5 font-normal text-neutral-900 dark:text-white">
+                      {selected.duration} · {selected.location}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Highlights */}
+                <ul className="mt-3 space-y-1.5 text-[11px] text-neutral-700 sm:mt-3.5 dark:text-neutral-300">
+                  {selected.highlights.map((point) => (
+                    <li key={point} className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#26362b] dark:text-white" />
+                      <span className="font-light">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <p className="mt-3 border-t border-neutral-200/80 pt-2.5 text-[10px] font-extralight text-neutral-500 sm:pt-3 dark:border-white/10 dark:text-neutral-400">
+                {selected.goodToKnow}
+              </p>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 
   return (
     <section
@@ -286,119 +407,7 @@ export default function Experiences() {
         </div>
       </div>
 
-      {/* Balanced Square Experience Detail Modal */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            key="exp-modal-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setSelected(null)}
-            onWheel={(e) => e.stopPropagation()}
-            onTouchMove={(e) => e.stopPropagation()}
-            className="fixed inset-0 z-100 flex items-center justify-center bg-black/70 px-4 pt-20 pb-6 backdrop-blur-sm sm:pt-24 sm:pb-8"
-          >
-            <motion.div
-              key={selected.id}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="exp-modal-title"
-              initial={{ opacity: 0, y: 16, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.97 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative z-[11] flex aspect-square w-full max-w-[min(90vw,31rem)] flex-col overflow-hidden rounded-3xl border border-neutral-200/80 bg-white text-neutral-900 shadow-2xl dark:border-white/15 dark:bg-neutral-950 dark:text-neutral-100"
-            >
-              {/* Header Image */}
-              <div className="relative h-32 w-full shrink-0 overflow-hidden sm:h-40">
-                <Image
-                  src={selected.image}
-                  alt={selected.alt}
-                  fill
-                  placeholder="blur"
-                  className="object-cover object-center"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
-                />
-
-                <span className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-3 py-1 text-[10px] font-light tracking-[0.16em] text-white uppercase backdrop-blur-md">
-                  <Coffee className="h-3 w-3" />
-                  {selected.tag}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setSelected(null)}
-                  aria-label="Close modal"
-                  className="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition hover:bg-white hover:text-neutral-950"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              {/* Modal Body (no scrollbar, bottom action bar removed) */}
-              <div className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden p-5 sm:p-6">
-                <div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3
-                      id="exp-modal-title"
-                      className="text-lg font-light tracking-tight text-neutral-900 sm:text-xl dark:text-white"
-                    >
-                      {selected.title}
-                    </h3>
-                    <span className="text-[11px] font-normal tracking-wide text-neutral-500 dark:text-neutral-400">
-                      {selected.priceNote}
-                    </span>
-                  </div>
-
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed font-light text-neutral-600 dark:text-neutral-300">
-                    {selected.description}
-                  </p>
-
-                  {/* Quick Specs */}
-                  <div className="mt-3.5 grid grid-cols-2 gap-2.5 rounded-2xl border border-neutral-200/80 bg-neutral-50 p-3 text-[11px] dark:border-white/10 dark:bg-white/[0.03]">
-                    <div>
-                      <p className="text-[9px] tracking-[0.14em] text-neutral-500 uppercase">
-                        Timing
-                      </p>
-                      <p className="mt-0.5 font-normal text-neutral-900 dark:text-white">
-                        {selected.schedule}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[9px] tracking-[0.14em] text-neutral-500 uppercase">
-                        Duration &amp; Spot
-                      </p>
-                      <p className="mt-0.5 font-normal text-neutral-900 dark:text-white">
-                        {selected.duration} · {selected.location}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Highlights */}
-                  <ul className="mt-3.5 space-y-1.5 text-[11px] text-neutral-700 dark:text-neutral-300">
-                    {selected.highlights.map((point) => (
-                      <li key={point} className="flex items-start gap-2">
-                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#26362b] dark:text-white" />
-                        <span className="line-clamp-1 font-light">{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <p className="mt-3 line-clamp-2 border-t border-neutral-200/80 pt-3 text-[10px] font-extralight text-neutral-500 dark:border-white/10 dark:text-neutral-400">
-                  {selected.goodToKnow}
-                </p>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {mounted && createPortal(modalContent, document.body)}
     </section>
   );
 }
