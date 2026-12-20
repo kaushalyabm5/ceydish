@@ -1,5 +1,6 @@
 import ContactCTA from '@/components/ContactCTA'
 import Experiences from '@/components/Experiences'
+import Facilities from '@/components/Facilities'
 import FAQ from '@/components/FAQ'
 import Gallery from '@/components/Gallery'
 import HomeHero from '@/components/HomeHero'
@@ -12,6 +13,7 @@ const page = () => {
     <div>
       <HomeHero />
       <OurStory />
+      <Facilities />
       <Experiences />
       <Gallery />
       <Reviews />

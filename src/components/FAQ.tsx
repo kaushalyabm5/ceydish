@@ -115,7 +115,7 @@ export default function FAQ() {
               href="#booking"
               className="mt-8 inline-flex items-center justify-center rounded-full border border-white/25 bg-transparent px-6 py-2.5 text-xs font-normal tracking-wide text-white transition hover:bg-white hover:text-neutral-950 sm:text-sm"
             >
-              Contact Concierge
+              Contact us
             </a>
           </div>
         </div>

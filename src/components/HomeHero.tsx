@@ -119,11 +119,11 @@ export default function HomeHero() {
             </motion.a>
 
             <motion.a
-              href="#rooms"
+              href="#facilities"
               style={{ x: btn2X, opacity: btn2Opacity }}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 bg-white/20 px-7 py-3 text-[.8rem] font-light text-white shadow-sm backdrop-blur-xl transition-colors hover:bg-white/30 will-change-transform sm:w-auto"
             >
-              Explore Rooms
+              Our Facilities
               <ArrowRight className="h-4 w-4" />
             </motion.a>
           </div>

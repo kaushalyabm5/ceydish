@@ -10,11 +10,12 @@ const PORTFOLIO_URL = "https://kaushalya-cloud.vercel.app";
 
 const navLinks = [
   { label: "Our Story", href: "#our-story" },
+  { label: "Our Facilites", href: "facilities" },
   { label: "Experiences", href: "#experiences" },
   { label: "Gallery", href: "#gallery" },
   { label: "Reviews", href: "#reviews" },
   { label: "FAQ", href: "#faq" },
-  { label: "Reserve", href: "#booking" },
+ 
 ];
 
 const socials = [
