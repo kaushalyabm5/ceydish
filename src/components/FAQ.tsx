@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 import faqBg from "@/assets/faq-img.png";
+import faqMobileBg from "@/assets/faq-mobile.png";
 
 interface FAQItem {
   id: string;
@@ -74,13 +75,20 @@ export default function FAQ() {
       id="faq"
       className="relative z-10 w-full px-6 py-24 text-white sm:px-10 sm:py-32 lg:px-16"
     >
-      {/* Background Image */}
+      {/* Background Image: Mobile (< md) vs Desktop (md+) */}
+      <Image
+        src={faqMobileBg}
+        alt="FAQ background"
+        fill
+        placeholder="blur"
+        className="pointer-events-none object-cover object-center md:hidden"
+      />
       <Image
         src={faqBg}
         alt="FAQ background"
         fill
         placeholder="blur"
-        className="pointer-events-none object-cover object-center"
+        className="pointer-events-none hidden object-cover object-center md:block"
       />
 
       {/* Fixed Dark Overlay (does not change with theme) */}
