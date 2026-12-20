@@ -57,14 +57,11 @@ export default function OurStory() {
   const h3Line2Y = useTransform(scrollYProgress, [0.19, 0.41], ["115%", "0%"]);
   const h3Line2Opacity = useTransform(scrollYProgress, [0.19, 0.39], [0, 1]);
 
-  const descY = useTransform(scrollYProgress, [0.24, 0.48], ["115%", "0%"]);
-  const descOpacity = useTransform(scrollYProgress, [0.24, 0.46], [0, 1]);
-
   return (
     <section
       ref={sectionRef}
       id="our-story"
-      className="relative z-10 min-h-screen w-full bg-white px-6 pt-24 pb-20 text-neutral-900 transition-colors duration-300 sm:px-10 sm:pt-32 lg:px-16 lg:pt-20 dark:bg-black dark:text-neutral-100"
+      className="relative z-10 w-full overflow-x-clip bg-white px-6 pt-24 pb-20 text-neutral-900 transition-colors duration-300 sm:px-10 sm:pt-32 lg:px-16 lg:pt-20 dark:bg-black dark:text-neutral-100"
     >
       {/* Smooth curved top divider */}
       <div
@@ -80,7 +77,7 @@ export default function OurStory() {
         </svg>
       </div>
 
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto w-full max-w-7xl">
         {/* Centered Main Section Title */}
         <div className="mb-14 overflow-hidden text-center sm:mb-16">
           <motion.h2
@@ -92,11 +89,11 @@ export default function OurStory() {
         </div>
 
         {/* Asymmetric Architectural Layout */}
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-28">
+        <div className="grid w-full grid-cols-1 items-start gap-12 md:grid-cols-12 md:gap-10 lg:gap-16 xl:gap-24">
           {/* Left Tall Rounded Plate */}
           <motion.div
             style={{ y: leftPlateY }}
-            className="group relative will-change-transform lg:col-span-5"
+            className="group relative min-w-0 will-change-transform md:col-span-5"
           >
             <motion.div
               style={{ clipPath: imageClip, opacity: imageOpacity }}
@@ -118,9 +115,9 @@ export default function OurStory() {
           </motion.div>
 
           {/* Right Column: Editorial Copy + Pillars */}
-          <div className="flex flex-col justify-center lg:col-span-7 lg:pl-8">
-            <div className="max-w-xl">
-              <h3 className="text-2xl leading-[1.18] font-light tracking-tight text-[black] sm:text-4xl lg:text-[2rem] dark:text-white">
+          <div className="flex min-w-0 flex-col justify-center md:col-span-7 md:pl-2 lg:pl-8">
+            <div className="w-full max-w-xl">
+              <h3 className="text-2xl leading-[1.18] font-light tracking-tight text-black sm:text-4xl lg:text-[2rem] dark:text-white">
                 <span className="block overflow-hidden">
                   <motion.span
                     style={{ y: h3Line1Y, opacity: h3Line1Opacity }}
@@ -140,10 +137,7 @@ export default function OurStory() {
               </h3>
 
               <div className="mt-6 max-w-lg overflow-hidden">
-                <p
-            
-                  className="text-sm leading-relaxed font-light text-neutral-600 will-change-transform sm:text-base dark:text-neutral-300"
-                >
+                <p className="text-sm leading-relaxed font-light text-neutral-600 sm:text-base dark:text-neutral-300">
                   Ceydish was envisioned with a deep respect for architecture,
                   light, and the lives lived within it. Every suite is layered
                   with natural textures, calm tones, and considered
@@ -152,7 +146,7 @@ export default function OurStory() {
                 </p>
               </div>
 
-              {/* Editorial List (no boxes/cards, with icons, no scroll animation) */}
+              {/* Editorial List */}
               <div className="mt-9 border-t border-neutral-900/10 dark:border-white/10">
                 {pillars.map((item) => {
                   const Icon = item.icon;

@@ -97,7 +97,7 @@ export default function Reviews() {
     const id = window.setInterval(() => {
       setDirection(1);
       setActiveIndex((prev) => (prev + 1) % total);
-    }, 2000);
+    }, 3200);
 
     return () => window.clearInterval(id);
   }, [isPaused, total]);
@@ -112,7 +112,6 @@ export default function Reviews() {
     setActiveIndex((prev) => (prev + 1) % total);
   };
 
-  // Compute signed circular offset (-1 left, 0 center, +1 right) for smooth shared-key motion
   const visibleCards = reviews.map((item, idx) => {
     let offset = idx - activeIndex;
     if (offset > total / 2) offset -= total;
@@ -120,14 +119,16 @@ export default function Reviews() {
     return { item, idx, offset };
   });
 
+  const activeReview = reviews[activeIndex];
+
   return (
     <section
       ref={sectionRef}
       id="reviews"
-      className="relative z-10 w-full overflow-hidden bg-white px-6 pt-10 pb-10 text-neutral-900 transition-colors duration-300 sm:px-10 lg:px-16 dark:bg-black dark:text-neutral-100"
+      className="relative z-10 w-full overflow-hidden bg-white px-6 pt-12 pb-12 text-neutral-900 transition-colors duration-300 sm:px-10 lg:px-16 dark:bg-black dark:text-neutral-100"
     >
       <div className="mx-auto max-w-7xl">
-        {/* Centered Header with scroll animation on small & main title only */}
+        {/* Centered Header */}
         <div className="mx-auto max-w-2xl text-center">
           <div className="overflow-hidden">
             <motion.span
@@ -148,20 +149,111 @@ export default function Reviews() {
           </div>
         </div>
 
-        {/* Smooth 3-Card Landscape Carousel */}
+        {/* Mobile (< md): Full-height auto-expanding single card with side arrows */}
+        <div
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => setIsPaused(false)}
+          className="relative mt-10 flex items-center md:hidden"
+        >
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous review"
+            className="absolute -left-2 z-30 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-neutral-300/90 bg-white/95 text-neutral-900 shadow-md backdrop-blur-sm transition hover:bg-neutral-900 hover:text-white dark:border-white/15 dark:bg-neutral-900/95 dark:text-white dark:hover:bg-white dark:hover:text-neutral-950"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <div className="w-full px-4">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.article
+                key={activeReview.id}
+                initial={{
+                  opacity: 0,
+                  x: direction * 36,
+                }}
+                animate={{
+                  opacity: 1,
+                  x: 0,
+                }}
+                exit={{
+                  opacity: 0,
+                  x: -direction * 36,
+                }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="flex min-h-[270px] w-full flex-col justify-between rounded-3xl border border-neutral-300/90 bg-[#f9f7f2] p-5 shadow-lg dark:border-white/10 dark:bg-neutral-950"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <div
+                      className="flex items-center gap-1 text-neutral-900 dark:text-amber-300"
+                      aria-label={`${activeReview.rating} out of 5 stars`}
+                    >
+                      {Array.from({ length: activeReview.rating }).map((_, i) => (
+                        <Star key={i} className="h-3.5 w-3.5 fill-current" />
+                      ))}
+                    </div>
+
+                    <Quote className="h-4 w-4 text-neutral-300 dark:text-neutral-700" />
+                  </div>
+
+                  <p className="mt-4 text-sm leading-relaxed font-light tracking-wide text-neutral-700 dark:text-neutral-200">
+                    “{activeReview.quote}”
+                  </p>
+                </div>
+
+                <div className="mt-6 flex items-center gap-3 border-t border-neutral-200/80 pt-3.5 dark:border-white/10">
+                  <img
+                    src={activeReview.avatar}
+                    alt={activeReview.avatarAlt}
+                    className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/15"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-normal tracking-wide text-neutral-900 dark:text-white">
+                      {activeReview.guest}
+                    </p>
+                    <p className="truncate text-xs font-extralight text-neutral-500 dark:text-neutral-400">
+                      {activeReview.country} · {activeReview.visitNote}
+                    </p>
+                  </div>
+                </div>
+              </motion.article>
+            </AnimatePresence>
+          </div>
+
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next review"
+            className="absolute -right-2 z-30 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-neutral-300/90 bg-white/95 text-neutral-900 shadow-md backdrop-blur-sm transition hover:bg-neutral-900 hover:text-white dark:border-white/15 dark:bg-neutral-900/95 dark:text-white dark:hover:bg-white dark:hover:text-neutral-950"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Tablet & Desktop (md+): Smooth 3-Card Carousel with side arrows */}
         <div
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="relative mt-14 flex h-[250px] w-full items-center justify-center sm:h-[280px] md:h-[310px]"
+          className="relative mt-14 hidden h-[310px] w-full items-center justify-center md:flex lg:h-[330px]"
         >
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous review"
+            className="absolute left-2 z-30 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-neutral-300/90 bg-white/90 text-neutral-900 shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-neutral-900 hover:text-white lg:left-6 dark:border-white/15 dark:bg-neutral-900/90 dark:text-white dark:hover:bg-white dark:hover:text-neutral-950"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
           <AnimatePresence initial={false} mode="popLayout">
-            {visibleCards.map(({ item, idx, offset }) => {
+            {visibleCards.map(({ item, offset }) => {
               const isCenter = offset === 0;
               const isVisible = Math.abs(offset) <= 1;
 
               if (!isVisible) return null;
 
-              const xPercent = offset * 92; // horizontal glide distance across 3 slots
+              const xPercent = offset * 96;
               const scale = isCenter ? 1 : 0.9;
               const opacity = isCenter ? 1 : 0.55;
               const zIndex = isCenter ? 20 : 10;
@@ -190,10 +282,10 @@ export default function Reviews() {
                   }}
                   transition={CARD_TRANSITION}
                   style={{ zIndex }}
-                  className={`absolute flex aspect-[16/10] w-[92%] max-w-[440px] flex-col justify-between rounded-3xl border p-5 will-change-transform sm:w-[68%] sm:p-6 md:w-[34%] md:p-7 ${
+                  className={`absolute flex min-h-[290px] w-[36%] max-w-[440px] flex-col justify-between rounded-3xl border p-6 will-change-transform lg:p-7 ${
                     isCenter
                       ? "cursor-default border-neutral-300/90 bg-[#f9f7f2] shadow-2xl dark:border-white/10 dark:bg-black"
-                      : "hidden cursor-pointer border-neutral-200/80 bg-[#f9f7f2]/80 shadow-md md:flex dark:border-white/10 dark:bg-black/55"
+                      : "cursor-pointer border-neutral-200/80 bg-[#f9f7f2]/80 shadow-md dark:border-white/10 dark:bg-black/55"
                   }`}
                 >
                   <div>
@@ -213,12 +305,12 @@ export default function Reviews() {
                       <Quote className="h-4 w-4 text-neutral-300 dark:text-neutral-700" />
                     </div>
 
-                    <p className="mt-4 line-clamp-4 text-sm leading-relaxed font-light tracking-wide text-neutral-700 dark:text-neutral-200">
+                    <p className="mt-4 text-sm leading-relaxed font-light tracking-wide text-neutral-700 dark:text-neutral-200">
                       “{item.quote}”
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3 border-t border-neutral-200/80 pt-3.5 dark:border-white/10">
+                  <div className="mt-5 flex items-center gap-3 border-t border-neutral-200/80 pt-3.5 dark:border-white/10">
                     <img
                       src={item.avatar}
                       alt={item.avatarAlt}
@@ -237,46 +329,35 @@ export default function Reviews() {
               );
             })}
           </AnimatePresence>
-        </div>
-
-        {/* Controls + Dots */}
-        <div className="mt-8 flex items-center justify-center gap-4">
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label="Previous review"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-neutral-300/80 text-neutral-800 transition hover:bg-neutral-900 hover:text-white dark:border-white/15 dark:text-neutral-200 dark:hover:bg-white dark:hover:text-neutral-950"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-
-          <div className="flex items-center gap-2">
-            {reviews.map((review, i) => (
-              <button
-                key={review.id}
-                type="button"
-                onClick={() => {
-                  setDirection(i >= activeIndex ? 1 : -1);
-                  setActiveIndex(i);
-                }}
-                aria-label={`Show review ${i + 1}`}
-                className={`h-2 rounded-full transition-all ${
-                  i === activeIndex
-                    ? "w-6 bg-neutral-900 dark:bg-white"
-                    : "w-2 bg-neutral-300 hover:bg-neutral-400 dark:bg-white/25"
-                }`}
-              />
-            ))}
-          </div>
 
           <button
             type="button"
             onClick={goNext}
             aria-label="Next review"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-neutral-300/80 text-neutral-800 transition hover:bg-neutral-900 hover:text-white dark:border-white/15 dark:text-neutral-200 dark:hover:bg-white dark:hover:text-neutral-950"
+            className="absolute right-2 z-30 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-neutral-300/90 bg-white/90 text-neutral-900 shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-neutral-900 hover:text-white lg:right-6 dark:border-white/15 dark:bg-neutral-900/90 dark:text-white dark:hover:bg-white dark:hover:text-neutral-950"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
+        </div>
+
+        {/* Dots */}
+        <div className="mt-8 flex items-center justify-center gap-2">
+          {reviews.map((review, i) => (
+            <button
+              key={review.id}
+              type="button"
+              onClick={() => {
+                setDirection(i >= activeIndex ? 1 : -1);
+                setActiveIndex(i);
+              }}
+              aria-label={`Show review ${i + 1}`}
+              className={`h-2 cursor-pointer rounded-full transition-all ${
+                i === activeIndex
+                  ? "w-6 bg-neutral-900 dark:bg-white"
+                  : "w-2 bg-neutral-300 hover:bg-neutral-400 dark:bg-white/25"
+              }`}
+            />
+          ))}
         </div>
       </div>
     </section>

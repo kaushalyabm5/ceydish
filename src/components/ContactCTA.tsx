@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { CalendarCheck, MessageCircle, Send, X } from "lucide-react";
 
 const WHATSAPP_NUMBER = "94771234567"; // Replace with your cafe's WhatsApp number
 
 export default function ContactCTA() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [name, setName] = useState("");
@@ -16,6 +18,15 @@ export default function ContactCTA() {
   const [guests, setGuests] = useState("2");
   const [seating, setSeating] = useState("Veranda View");
   const [notes, setNotes] = useState("");
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  // Scroll-scrubbed bottom-to-top masked reveal on the main title only
+  const titleY = useTransform(scrollYProgress, [0.05, 0.28], ["115%", "0%"]);
+  const titleOpacity = useTransform(scrollYProgress, [0.05, 0.25], [0, 1]);
 
   useEffect(() => {
     setMounted(true);
@@ -281,6 +292,7 @@ export default function ContactCTA() {
   return (
     <>
       <section
+        ref={sectionRef}
         id="booking"
         className="relative z-10 w-full bg-white px-6 py-28 text-neutral-900 transition-colors duration-300 sm:px-10 sm:py-36 lg:px-16 dark:bg-black dark:text-neutral-100"
       >
@@ -289,9 +301,14 @@ export default function ContactCTA() {
             Reservations
           </span>
 
-          <h2 className="mt-4 text-3xl leading-[1.12] font-light tracking-tight text-neutral-900 sm:text-5xl dark:text-white">
-            Save a table above the mist.
-          </h2>
+          <div className="mt-4 overflow-hidden">
+            <motion.h2
+              style={{ y: titleY, opacity: titleOpacity }}
+              className="text-3xl leading-[1.12] font-light tracking-tight text-neutral-900 will-change-transform sm:text-5xl dark:text-white"
+            >
+              Save a table above the mist.
+            </motion.h2>
+          </div>
 
           <p className="mt-5 max-w-md text-xs leading-relaxed font-extralight tracking-wide text-neutral-600 sm:text-sm dark:text-neutral-400">
             Share your preferred date and time, and our team will confirm your
